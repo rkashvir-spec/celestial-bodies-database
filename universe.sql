@@ -44,24 +44,38 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
--- Name: constellation; Type: TABLE; Schema: public; Owner: freecodecamp
+-- Name: galaxy; Type: TABLE; Schema: public; Owner: freecodecamp
 --
 
-CREATE TABLE public.constellation (
-    constellation_id integer NOT NULL,
-    name character varying(100) NOT NULL,
-    brightest_star character varying(100) NOT NULL,
-    visible_season character varying(50)
+CREATE TABLE public.galaxy (
+    galaxy_id integer NOT NULL,
+    name character varying(50) NOT NULL,
+    galaxy_type text NOT NULL,
+    distance_from_earth_ly numeric,
+    has_active_nucleus boolean NOT NULL
 );
 
 
-ALTER TABLE public.constellation OWNER TO freecodecamp;
+ALTER TABLE public.galaxy OWNER TO freecodecamp;
 
 --
--- Name: constellation_constellation_id_seq; Type: SEQUENCE; Schema: public; Owner: freecodecamp
+-- Name: galaxy_cluster; Type: TABLE; Schema: public; Owner: freecodecamp
 --
 
-CREATE SEQUENCE public.constellation_constellation_id_seq
+CREATE TABLE public.galaxy_cluster (
+    galaxy_cluster_id integer NOT NULL,
+    name character varying(50) NOT NULL,
+    estimated_galaxies integer NOT NULL
+);
+
+
+ALTER TABLE public.galaxy_cluster OWNER TO freecodecamp;
+
+--
+-- Name: galaxy_cluster_galaxy_cluster_id_seq; Type: SEQUENCE; Schema: public; Owner: freecodecamp
+--
+
+CREATE SEQUENCE public.galaxy_cluster_galaxy_cluster_id_seq
     AS integer
     START WITH 1
     INCREMENT BY 1
@@ -70,30 +84,14 @@ CREATE SEQUENCE public.constellation_constellation_id_seq
     CACHE 1;
 
 
-ALTER TABLE public.constellation_constellation_id_seq OWNER TO freecodecamp;
+ALTER TABLE public.galaxy_cluster_galaxy_cluster_id_seq OWNER TO freecodecamp;
 
 --
--- Name: constellation_constellation_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: freecodecamp
+-- Name: galaxy_cluster_galaxy_cluster_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: freecodecamp
 --
 
-ALTER SEQUENCE public.constellation_constellation_id_seq OWNED BY public.constellation.constellation_id;
+ALTER SEQUENCE public.galaxy_cluster_galaxy_cluster_id_seq OWNED BY public.galaxy_cluster.galaxy_cluster_id;
 
-
---
--- Name: galaxy; Type: TABLE; Schema: public; Owner: freecodecamp
---
-
-CREATE TABLE public.galaxy (
-    galaxy_id integer NOT NULL,
-    name character varying(100) NOT NULL,
-    galaxy_type text NOT NULL,
-    has_life boolean NOT NULL,
-    distance_from_earth numeric(10,2),
-    estimated_stars_billions integer
-);
-
-
-ALTER TABLE public.galaxy OWNER TO freecodecamp;
 
 --
 -- Name: galaxy_galaxy_id_seq; Type: SEQUENCE; Schema: public; Owner: freecodecamp
@@ -123,10 +121,10 @@ ALTER SEQUENCE public.galaxy_galaxy_id_seq OWNED BY public.galaxy.galaxy_id;
 
 CREATE TABLE public.moon (
     moon_id integer NOT NULL,
-    name character varying(100) NOT NULL,
     planet_id integer NOT NULL,
-    is_spherical boolean NOT NULL,
-    radius_km integer NOT NULL
+    name character varying(50) NOT NULL,
+    radius_km integer NOT NULL,
+    is_spherical boolean NOT NULL
 );
 
 
@@ -160,11 +158,10 @@ ALTER SEQUENCE public.moon_moon_id_seq OWNED BY public.moon.moon_id;
 
 CREATE TABLE public.planet (
     planet_id integer NOT NULL,
-    name character varying(100) NOT NULL,
     star_id integer NOT NULL,
-    has_water boolean NOT NULL,
+    name character varying(50) NOT NULL,
     orbital_period_days integer NOT NULL,
-    planet_mass_earths numeric(10,2)
+    has_water boolean NOT NULL
 );
 
 
@@ -198,11 +195,10 @@ ALTER SEQUENCE public.planet_planet_id_seq OWNED BY public.planet.planet_id;
 
 CREATE TABLE public.star (
     star_id integer NOT NULL,
-    name character varying(100) NOT NULL,
     galaxy_id integer NOT NULL,
-    is_main_sequence boolean NOT NULL,
-    age_in_billion_years numeric(5,2),
-    surface_temp_kelvin integer
+    name character varying(50) NOT NULL,
+    surface_temperature_k integer NOT NULL,
+    is_main_sequence boolean NOT NULL
 );
 
 
@@ -231,17 +227,17 @@ ALTER SEQUENCE public.star_star_id_seq OWNED BY public.star.star_id;
 
 
 --
--- Name: constellation constellation_id; Type: DEFAULT; Schema: public; Owner: freecodecamp
---
-
-ALTER TABLE ONLY public.constellation ALTER COLUMN constellation_id SET DEFAULT nextval('public.constellation_constellation_id_seq'::regclass);
-
-
---
 -- Name: galaxy galaxy_id; Type: DEFAULT; Schema: public; Owner: freecodecamp
 --
 
 ALTER TABLE ONLY public.galaxy ALTER COLUMN galaxy_id SET DEFAULT nextval('public.galaxy_galaxy_id_seq'::regclass);
+
+
+--
+-- Name: galaxy_cluster galaxy_cluster_id; Type: DEFAULT; Schema: public; Owner: freecodecamp
+--
+
+ALTER TABLE ONLY public.galaxy_cluster ALTER COLUMN galaxy_cluster_id SET DEFAULT nextval('public.galaxy_cluster_galaxy_cluster_id_seq'::regclass);
 
 
 --
@@ -266,87 +262,87 @@ ALTER TABLE ONLY public.star ALTER COLUMN star_id SET DEFAULT nextval('public.st
 
 
 --
--- Data for Name: constellation; Type: TABLE DATA; Schema: public; Owner: freecodecamp
---
-
-INSERT INTO public.constellation VALUES (1, 'Orion', 'Rigel', 'Winter');
-INSERT INTO public.constellation VALUES (2, 'Ursa Major', 'Alioth', 'Year-round');
-INSERT INTO public.constellation VALUES (3, 'Canis Major', 'Sirius', 'Winter');
-
-
---
 -- Data for Name: galaxy; Type: TABLE DATA; Schema: public; Owner: freecodecamp
 --
 
-INSERT INTO public.galaxy VALUES (1, 'Milky Way', 'Spiral', true, 0.00, 400);
-INSERT INTO public.galaxy VALUES (2, 'Andromeda', 'Spiral', false, 2537000.00, 1000);
-INSERT INTO public.galaxy VALUES (3, 'Triangulum', 'Spiral', false, 2730000.00, 40);
-INSERT INTO public.galaxy VALUES (4, 'Sombrero', 'Lenticular', false, 28000000.00, 800);
-INSERT INTO public.galaxy VALUES (5, 'Large Magellanic Cloud', 'Magellanic Spiral', false, 158200.00, 30);
-INSERT INTO public.galaxy VALUES (6, 'Whirlpool', 'Grand Design Spiral', false, 23000000.00, 100);
+INSERT INTO public.galaxy VALUES (1, 'Milky Way', 'Barred Spiral', 0, false);
+INSERT INTO public.galaxy VALUES (2, 'Andromeda', 'Spiral', 2537000, false);
+INSERT INTO public.galaxy VALUES (3, 'Triangulum', 'Spiral', 2730000, false);
+INSERT INTO public.galaxy VALUES (4, 'Centaurus A', 'Elliptical', 12000000, true);
+INSERT INTO public.galaxy VALUES (5, 'Whirlpool', 'Spiral', 23000000, false);
+INSERT INTO public.galaxy VALUES (6, 'Sombrero', 'Unbarred Spiral', 28000000, true);
+
+
+--
+-- Data for Name: galaxy_cluster; Type: TABLE DATA; Schema: public; Owner: freecodecamp
+--
+
+INSERT INTO public.galaxy_cluster VALUES (1, 'Local Group', 54);
+INSERT INTO public.galaxy_cluster VALUES (2, 'Virgo Cluster', 1300);
+INSERT INTO public.galaxy_cluster VALUES (3, 'Coma Cluster', 1000);
 
 
 --
 -- Data for Name: moon; Type: TABLE DATA; Schema: public; Owner: freecodecamp
 --
 
-INSERT INTO public.moon VALUES (1, 'Moon', 3, true, 1737);
-INSERT INTO public.moon VALUES (2, 'Phobos', 4, false, 11);
-INSERT INTO public.moon VALUES (3, 'Deimos', 4, false, 6);
-INSERT INTO public.moon VALUES (4, 'Io', 5, true, 1821);
-INSERT INTO public.moon VALUES (5, 'Europa', 5, true, 1560);
-INSERT INTO public.moon VALUES (6, 'Ganymede', 5, true, 2634);
-INSERT INTO public.moon VALUES (7, 'Callisto', 5, true, 2410);
-INSERT INTO public.moon VALUES (8, 'Mimas', 6, true, 198);
-INSERT INTO public.moon VALUES (9, 'Enceladus', 6, true, 252);
-INSERT INTO public.moon VALUES (10, 'Tethys', 6, true, 531);
-INSERT INTO public.moon VALUES (11, 'Dione', 6, true, 561);
-INSERT INTO public.moon VALUES (12, 'Rhea', 6, true, 763);
-INSERT INTO public.moon VALUES (13, 'Titan', 6, true, 2575);
-INSERT INTO public.moon VALUES (14, 'Hyperion', 6, false, 135);
-INSERT INTO public.moon VALUES (15, 'Iapetus', 6, true, 734);
-INSERT INTO public.moon VALUES (16, 'Phoebe', 6, false, 106);
-INSERT INTO public.moon VALUES (17, 'Ariel', 7, true, 578);
-INSERT INTO public.moon VALUES (18, 'Umbriel', 7, true, 584);
-INSERT INTO public.moon VALUES (19, 'Titania', 7, true, 788);
-INSERT INTO public.moon VALUES (20, 'Oberon', 7, true, 761);
+INSERT INTO public.moon VALUES (1, 3, 'Moon', 1737, true);
+INSERT INTO public.moon VALUES (2, 4, 'Phobos', 11, false);
+INSERT INTO public.moon VALUES (3, 4, 'Deimos', 6, false);
+INSERT INTO public.moon VALUES (4, 5, 'Io', 1821, true);
+INSERT INTO public.moon VALUES (5, 5, 'Europa', 1560, true);
+INSERT INTO public.moon VALUES (6, 5, 'Ganymede', 2634, true);
+INSERT INTO public.moon VALUES (7, 5, 'Callisto', 2410, true);
+INSERT INTO public.moon VALUES (8, 6, 'Mimas', 198, true);
+INSERT INTO public.moon VALUES (9, 6, 'Enceladus', 252, true);
+INSERT INTO public.moon VALUES (10, 6, 'Tethys', 531, true);
+INSERT INTO public.moon VALUES (11, 6, 'Dione', 561, true);
+INSERT INTO public.moon VALUES (12, 6, 'Rhea', 763, true);
+INSERT INTO public.moon VALUES (13, 6, 'Titan', 2574, true);
+INSERT INTO public.moon VALUES (14, 6, 'Iapetus', 734, true);
+INSERT INTO public.moon VALUES (15, 7, 'Miranda', 235, true);
+INSERT INTO public.moon VALUES (16, 7, 'Ariel', 578, true);
+INSERT INTO public.moon VALUES (17, 7, 'Umbriel', 584, true);
+INSERT INTO public.moon VALUES (18, 7, 'Titania', 788, true);
+INSERT INTO public.moon VALUES (19, 7, 'Oberon', 761, true);
+INSERT INTO public.moon VALUES (20, 8, 'Triton', 1353, true);
 
 
 --
 -- Data for Name: planet; Type: TABLE DATA; Schema: public; Owner: freecodecamp
 --
 
-INSERT INTO public.planet VALUES (1, 'Mercury', 1, false, 88, 0.06);
-INSERT INTO public.planet VALUES (2, 'Venus', 1, false, 225, 0.82);
-INSERT INTO public.planet VALUES (3, 'Earth', 1, true, 365, 1.00);
-INSERT INTO public.planet VALUES (4, 'Mars', 1, false, 687, 0.11);
-INSERT INTO public.planet VALUES (5, 'Jupiter', 1, false, 4333, 317.80);
-INSERT INTO public.planet VALUES (6, 'Saturn', 1, false, 10759, 95.20);
-INSERT INTO public.planet VALUES (7, 'Uranus', 1, false, 30687, 14.50);
-INSERT INTO public.planet VALUES (8, 'Neptune', 1, false, 60190, 17.10);
-INSERT INTO public.planet VALUES (9, 'Proxima Centauri b', 2, true, 11, 1.17);
-INSERT INTO public.planet VALUES (10, 'Sirius Prime', 3, false, 450, 2.50);
-INSERT INTO public.planet VALUES (11, 'Betel Planet One', 4, false, 2500, 12.00);
-INSERT INTO public.planet VALUES (12, 'Andromeda Exoplanet', 5, false, 320, 0.90);
+INSERT INTO public.planet VALUES (1, 1, 'Mercury', 88, false);
+INSERT INTO public.planet VALUES (2, 1, 'Venus', 225, false);
+INSERT INTO public.planet VALUES (3, 1, 'Earth', 365, true);
+INSERT INTO public.planet VALUES (4, 1, 'Mars', 687, false);
+INSERT INTO public.planet VALUES (5, 1, 'Jupiter', 4333, false);
+INSERT INTO public.planet VALUES (6, 1, 'Saturn', 10759, false);
+INSERT INTO public.planet VALUES (7, 1, 'Uranus', 30687, false);
+INSERT INTO public.planet VALUES (8, 1, 'Neptune', 60190, false);
+INSERT INTO public.planet VALUES (9, 2, 'Andromeda b', 4, true);
+INSERT INTO public.planet VALUES (10, 3, 'Triangulum b', 12, false);
+INSERT INTO public.planet VALUES (11, 4, 'Centaurus b', 450, true);
+INSERT INTO public.planet VALUES (12, 4, 'Centaurus c', 900, false);
 
 
 --
 -- Data for Name: star; Type: TABLE DATA; Schema: public; Owner: freecodecamp
 --
 
-INSERT INTO public.star VALUES (1, 'Sun', 1, true, 4.60, 5778);
-INSERT INTO public.star VALUES (2, 'Alpha Centauri A', 1, true, 4.85, 5790);
-INSERT INTO public.star VALUES (3, 'Sirius A', 1, true, 0.24, 9940);
-INSERT INTO public.star VALUES (4, 'Betelgeuse', 1, false, 0.01, 3500);
-INSERT INTO public.star VALUES (5, 'Andromeda Alpha', 2, true, 3.20, 12000);
-INSERT INTO public.star VALUES (6, 'Triangulum Alpha', 3, true, 1.50, 8000);
+INSERT INTO public.star VALUES (1, 1, 'Sun', 5778, true);
+INSERT INTO public.star VALUES (2, 1, 'Sirius', 9940, true);
+INSERT INTO public.star VALUES (3, 1, 'Betelgeuse', 3500, false);
+INSERT INTO public.star VALUES (4, 2, 'Andromeda Alpha', 10000, true);
+INSERT INTO public.star VALUES (5, 3, 'Triangulum Alpha', 6300, true);
+INSERT INTO public.star VALUES (6, 4, 'Centaurus Prime', 4500, false);
 
 
 --
--- Name: constellation_constellation_id_seq; Type: SEQUENCE SET; Schema: public; Owner: freecodecamp
+-- Name: galaxy_cluster_galaxy_cluster_id_seq; Type: SEQUENCE SET; Schema: public; Owner: freecodecamp
 --
 
-SELECT pg_catalog.setval('public.constellation_constellation_id_seq', 3, true);
+SELECT pg_catalog.setval('public.galaxy_cluster_galaxy_cluster_id_seq', 3, true);
 
 
 --
@@ -378,19 +374,19 @@ SELECT pg_catalog.setval('public.star_star_id_seq', 6, true);
 
 
 --
--- Name: constellation constellation_name_key; Type: CONSTRAINT; Schema: public; Owner: freecodecamp
+-- Name: galaxy_cluster galaxy_cluster_name_key; Type: CONSTRAINT; Schema: public; Owner: freecodecamp
 --
 
-ALTER TABLE ONLY public.constellation
-    ADD CONSTRAINT constellation_name_key UNIQUE (name);
+ALTER TABLE ONLY public.galaxy_cluster
+    ADD CONSTRAINT galaxy_cluster_name_key UNIQUE (name);
 
 
 --
--- Name: constellation constellation_pkey; Type: CONSTRAINT; Schema: public; Owner: freecodecamp
+-- Name: galaxy_cluster galaxy_cluster_pkey; Type: CONSTRAINT; Schema: public; Owner: freecodecamp
 --
 
-ALTER TABLE ONLY public.constellation
-    ADD CONSTRAINT constellation_pkey PRIMARY KEY (constellation_id);
+ALTER TABLE ONLY public.galaxy_cluster
+    ADD CONSTRAINT galaxy_cluster_pkey PRIMARY KEY (galaxy_cluster_id);
 
 
 --
